@@ -5,6 +5,9 @@ import {
   CreateEndpointRequest,
   EndpointList,
   EndpointDeleted,
+  EndpointResourceList,
+  EndpointSuspension,
+  SuspendEndpointRequest,
 } from '../types/index.js';
 
 /**
@@ -43,5 +46,24 @@ export class EndpointsResource {
    */
   async delete(endpointId: string): Promise<EndpointDeleted> {
     return this.client.delete<EndpointDeleted>(path`/v1/endpoints/${endpointId}`);
+  }
+
+  /**
+   * Suspend an endpoint this platform key provisioned: it refuses every request until the
+   * suspension is lifted. Nothing is deleted. A 503 means the endpoint could not be reached and
+   * the suspension is recorded; send the same request again.
+   */
+  async suspend(endpointId: string, request: SuspendEndpointRequest): Promise<EndpointSuspension> {
+    return this.client.put<EndpointSuspension>(path`/v1/endpoints/${endpointId}/suspension`, request);
+  }
+
+  /** Lift this platform key's suspension of an endpoint it provisioned. */
+  async liftSuspension(endpointId: string): Promise<EndpointSuspension> {
+    return this.client.delete<EndpointSuspension>(path`/v1/endpoints/${endpointId}/suspension`);
+  }
+
+  /** The Cloudflare resources an endpoint this platform key provisioned owns now. */
+  async resources(endpointId: string): Promise<EndpointResourceList> {
+    return this.client.get<EndpointResourceList>(path`/v1/endpoints/${endpointId}/resources`);
   }
 }

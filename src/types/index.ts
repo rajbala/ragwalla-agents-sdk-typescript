@@ -1811,6 +1811,47 @@ export interface EndpointDeleted {
   deleted: boolean;
 }
 
+export interface SuspendEndpointRequest {
+  /** Why, 1 to 500 characters. The endpoint keeps the reason of the suspension that came first. */
+  reason: string;
+}
+
+/**
+ * A platform's suspension of an endpoint it provisioned. While it stands the endpoint refuses
+ * every request (403 `endpoint_suspended`), cancels its live runs, and its agents run no
+ * scheduled work; nothing is deleted, and lifting it lets the endpoint work again.
+ */
+export interface EndpointSuspension {
+  id: string;
+  object: 'endpoint.suspension';
+  /** Whether this platform's suspension stands. */
+  suspended: boolean;
+  /**
+   * What the endpoint itself is in now: `suspended`, or `lifted` where no cause holds it (an
+   * endpoint whose owner Ragwalla disabled stays suspended after the platform lifts), or `failed`
+   * where it could not be reached: send the same request again.
+   */
+  outcome: 'suspended' | 'lifted' | 'failed';
+  error: string | null;
+}
+
+/** A Cloudflare resource an endpoint owns, from its resource ledger. */
+export interface EndpointResource {
+  id: string;
+  /** e.g. `worker_script`, `queue`, `queue_consumer`, `d1_database`, `kv_namespace`, `vectorize_index`, `dispatch_namespace`. */
+  kind: string;
+  name: string;
+  state: 'claimed' | 'live' | 'deleting';
+}
+
+export interface EndpointResourceList {
+  id: string;
+  object: 'endpoint.resources';
+  /** Whether the ledger records every resource the endpoint owns. Where false, the list may miss some. */
+  complete: boolean;
+  data: EndpointResource[];
+}
+
 // --- Feature Flags ---
 
 export interface ResolvedFlag {
