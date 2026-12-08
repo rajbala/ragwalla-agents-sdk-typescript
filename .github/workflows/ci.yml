@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+      # Unit tests, among them src/__tests__/path.test.ts: every id the SDK puts in a request
+      # path is encoded, so an id cannot climb out of its route (SDK #26).
+      - run: npm test
+      # Builds both targets and imports the built package (scripts/smoke-built-import.mjs).
+      - run: npm run build
+      # The transport under the Workers runtime.
+      - run: npm run test:workers
